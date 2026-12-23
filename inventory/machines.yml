@@ -1,0 +1,75 @@
+# ---------------------------------------------------------------------------
+# zerotouch-provisioning inventory
+#
+# This is the only file that describes a machine. Both the Linux path and the
+# Windows path are rendered from it, so a new machine type is one block here
+# instead of a checklist somebody follows by hand.
+#
+# Replace the placeholder network values with your own before using this for
+# real. Never put passwords or product keys in this file: the admin account is
+# rendered locked, and a password hash is passed at render time instead.
+# ---------------------------------------------------------------------------
+version: 1
+
+defaults:
+  locale: en_US.UTF-8
+  keyboard: us
+  timezone: Etc/UTC
+  admin_user: itadmin
+  # Empty means the local admin account is created locked. Pass
+  # --admin-password-hash at render time to set one.
+  admin_password_hash: ""
+  network:
+    join: none            # none | sssd (Debian/Ubuntu) | realm (RHEL family)
+    domain: ""            # e.g. corp.example.internal
+    dns_servers: []
+  apps: []
+
+profiles:
+  - name: ubuntu-office
+    os: ubuntu-24.04
+    hostname_prefix: ws-ub-
+    description: Office desktop, Ubuntu LTS, office suite plus a few admin tools
+    apps:
+      - firefox
+      - thunderbird
+      - libreoffice-writer
+      - libreoffice-calc
+      - keepassxc
+      - remmina
+      - vlc
+      - git
+      - htop
+    network:
+      dns_servers: [1.1.1.1, 9.9.9.9]
+
+  - name: rocky-server
+    os: rocky-9
+    hostname_prefix: srv-rk-
+    description: Headless RHEL-family server, baseline utilities only
+    timezone: Etc/UTC
+    apps:
+      - firefox
+      - tmux
+      - vim-enhanced
+      - git
+      - chrony
+      - tar
+      - rsync
+
+  - name: win11-office
+    os: windows-11
+    hostname_prefix: WS-WIN-
+    description: Office laptop, Windows 11, winget-managed application set
+    apps:
+      - Google.Chrome
+      - Mozilla.Thunderbird
+      - 7zip.7zip
+      - Microsoft.VisualStudioCode
+      - KeePassXCTeam.KeePassXC
+      - Git.Git
+      - VideoLAN.VLC
+      - Notepad++.Notepad++
+    baseline:
+      disable_consumer_features: true
+      disable_telemetry: true
