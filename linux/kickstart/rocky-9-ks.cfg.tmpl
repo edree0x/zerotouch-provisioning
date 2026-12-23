@@ -1,0 +1,42 @@
+# Rendered from inventory/machines.yml by scripts/render.py. Do not edit copies
+# of this file: change the inventory and re-render.
+#
+# Profile: {{PROFILE_NAME}}   Hostname: {{HOSTNAME}}
+# Boot the Rocky 9 ISO with: inst.ks=hd:LABEL=OEMDRV:/ks.cfg
+#version=RHEL9
+text
+lang {{LOCALE}}
+keyboard --vckeymap={{KEYBOARD}} --xlayouts='{{KEYBOARD}}'
+timezone {{TIMEZONE}} --utc
+network --bootproto=dhcp --hostname={{HOSTNAME}} --activate
+# No product key or subscription is needed to install; registration is a
+# separate, deliberate step for the machine's owner.
+rootpw --lock
+user --name={{ADMIN_USER}} --groups=wheel --lock
+selinux --enforcing
+firewall --enabled --service=ssh
+services --enabled=sshd,chronyd
+zerombr
+clearpart --all --initlabel
+autopart --type=lvm
+reboot --eject
+
+%packages
+@^minimal-environment
+{{DNF_PACKAGES}}
+%end
+
+%addon com_redhat_kdump --disable
+%end
+
+%post --nochroot --log=/mnt/sysimage/root/ks-post.log
+mkdir -p /mnt/sysimage/etc/zerotouch
+cp /run/install/repo/firstboot.env /mnt/sysimage/etc/zerotouch/firstboot.env
+cp /run/install/repo/provision.sh /mnt/sysimage/usr/local/sbin/zerotouch-provision
+chmod 0755 /mnt/sysimage/usr/local/sbin/zerotouch-provision
+cp /run/install/repo/zerotouch-firstboot.service /mnt/sysimage/etc/systemd/system/zerotouch-firstboot.service
+%end
+
+%post --log=/root/ks-post-chroot.log
+systemctl enable zerotouch-firstboot.service
+%end

@@ -1,0 +1,18 @@
+[Unit]
+Description=Zero-touch first-boot provisioning
+Documentation=https://github.com/edree0x/zerotouch-provisioning
+Wants=network-online.target
+After=network-online.target
+# Once is enough: the script drops this file when it finishes.
+ConditionPathExists=!/var/lib/zerotouch/provisioned
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/zerotouch-provision
+RemainAfterExit=yes
+TimeoutStartSec=1800
+StandardOutput=journal+console
+StandardError=journal+console
+
+[Install]
+WantedBy=multi-user.target

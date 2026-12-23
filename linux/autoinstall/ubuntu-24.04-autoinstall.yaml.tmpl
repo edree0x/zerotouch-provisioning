@@ -1,0 +1,44 @@
+#cloud-config
+# Rendered from inventory/machines.yml by scripts/render.py. Do not edit copies
+# of this file: change the inventory and re-render.
+#
+# Profile: {{PROFILE_NAME}}   Hostname: {{HOSTNAME}}
+#
+# Put this file on the install media as /autoinstall.yaml, or serve it over
+# HTTP and boot the ISO with: autoinstall ds=nocloud-net;s=http://<host>:8000/
+autoinstall:
+  version: 1
+  locale: {{LOCALE}}
+  keyboard:
+    layout: {{KEYBOARD}}
+  timezone: {{TIMEZONE}}
+  identity:
+    hostname: {{HOSTNAME}}
+    username: {{ADMIN_USER}}
+    # "!" leaves the account locked until a password is set on first boot.
+    password: "{{ADMIN_PASSWORD_HASH}}"
+  ssh:
+    install-server: true
+    allow-pw: false
+  network:
+    version: 2
+    ethernets:
+      all-en:
+        match:
+          name: "en*"
+        dhcp4: true
+  storage:
+    layout:
+      name: direct
+  packages:
+{{APT_PACKAGES_YAML}}
+  late-commands:
+    # The seed media is mounted at /cdrom during the install; the files below
+    # are the ones render.py produced next to this answer file.
+    - mkdir -p /target/etc/zerotouch
+    - cp /cdrom/firstboot.env /target/etc/zerotouch/firstboot.env
+    - cp /cdrom/provision.sh /target/usr/local/sbin/zerotouch-provision
+    - chmod 0755 /target/usr/local/sbin/zerotouch-provision
+    - cp /cdrom/zerotouch-firstboot.service /target/etc/systemd/system/zerotouch-firstboot.service
+    - curtin in-target --target=/target -- systemctl enable zerotouch-firstboot.service
+  shutdown: reboot
