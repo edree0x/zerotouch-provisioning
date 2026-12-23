@@ -1,0 +1,15 @@
+# Rendered installer inputs and VM artefacts
+out/
+*.iso
+*.img
+*.vdi
+*.qcow2
+
+# Collected hardware reports
+hardware-before-*.json
+hardware-after-*.json
+hw-*.json
+
+# Python
+__pycache__/
+*.pyc
